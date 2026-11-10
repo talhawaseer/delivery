@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { fetchProducts, type CatalogProduct } from "../lib/api";
 import CartPanel from "../features/cart/CartPanel";
 import { CartProvider, useCart } from "../features/cart/CartProvider";
+import OrdersPage from "../features/admin/OrdersPage";
 
 export default function App() {
+  if (window.location.pathname.startsWith("/admin/orders")) return <OrdersPage />;
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

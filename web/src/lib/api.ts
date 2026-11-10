@@ -29,6 +29,56 @@ export type ApiErrorPayload = {
   error?: { code?: string; detail?: unknown; conflicts?: Array<Record<string, unknown>> };
 };
 
+export type AdminOrderListItem = {
+  public_reference: string;
+  customer_name: string;
+  created_at: string;
+  grand_total: string;
+  currency: string;
+  payment_method: string;
+  payment_state: string;
+  status: string;
+  rider_assigned: boolean;
+};
+
+export type AdminOrder = AdminOrderListItem & {
+  customer_contact_snapshot: Record<string, string>;
+  delivery_address_snapshot: Record<string, string>;
+  subtotal: string;
+  discount_amount: string;
+  delivery_fee: string;
+  updated_at: string;
+  items: Array<{
+    product_name_snapshot: string;
+    sku_snapshot: string;
+    category_snapshot: string;
+    unit_price: string;
+    quantity: number;
+    line_total: string;
+  }>;
+  status_history: Array<{
+    previous_status: string | null;
+    new_status: string;
+    actor_username: string | null;
+    reason: string;
+    created_at: string;
+  }>;
+  rider_assignment: {
+    rider_name: string;
+    rider_phone: string;
+    assigned_at: string;
+    assigned_by_username: string | null;
+  } | null;
+  rider_assignment_history: Array<{
+    rider_name: string;
+    rider_phone: string;
+    actor_username: string | null;
+    created_at: string;
+  }>;
+};
+
+export type PaginatedAdminOrders = { count: number; next: string | null; previous: string | null; results: AdminOrderListItem[] };
+
 export class ApiError extends Error {
   status: number;
   payload: ApiErrorPayload;
@@ -60,3 +110,7 @@ export const updateCartItem = (itemId: number, quantity: number) => request<Serv
 export const removeCartItem = (itemId: number) => request<void>(`/cart/items/${itemId}/`, { method: "DELETE" });
 export const clearCart = () => request<void>("/cart/", { method: "DELETE" });
 export const mergeGuestCart = (items: Array<{ product_id: number; quantity: number }>) => request<ServerCart>("/cart/merge/", { method: "POST", body: JSON.stringify({ items }) });
+export const fetchAdminOrders = (query: string) => request<PaginatedAdminOrders>(`/admin/orders/${query}`);
+export const fetchAdminOrder = (reference: string) => request<AdminOrder>(`/admin/orders/${encodeURIComponent(reference)}/`);
+export const transitionAdminOrder = (reference: string, newStatus: string, reason = "") => request<AdminOrder>(`/admin/orders/${encodeURIComponent(reference)}/transition/`, { method: "POST", body: JSON.stringify({ new_status: newStatus, reason }) });
+export const assignAdminRider = (reference: string, riderName: string, riderPhone: string) => request<AdminOrder["rider_assignment"]>(`/admin/orders/${encodeURIComponent(reference)}/assign-rider/`, { method: "POST", body: JSON.stringify({ rider_name: riderName, rider_phone: riderPhone }) });

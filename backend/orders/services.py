@@ -66,7 +66,7 @@ def create_order_record(*, customer, contact_snapshot, address_snapshot, payment
 def transition_order(*, order_id, new_status, actor, reason=""):
     if not actor or not actor.is_authenticated or not actor.is_staff:
         raise PermissionError("Only authenticated staff can change order status.")
-    if not actor.has_perm("orders.change_order"):
+    if not (actor.has_perm("orders.change_order") or actor.has_perm("deliveries.change_delivery_status")):
         raise PermissionError("The actor lacks order status permission.")
 
     order = Order.objects.select_for_update().get(pk=order_id)

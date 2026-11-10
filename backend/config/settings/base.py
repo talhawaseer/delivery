@@ -114,6 +114,9 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Phase 1 customer and staff API.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "OrderStatusEnum": "orders.models.ORDER_STATUS_CHOICES",
+    },
 }
 
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")

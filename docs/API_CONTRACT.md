@@ -95,3 +95,24 @@ Checkout activation remains blocked pending owner decisions for delivery fees,
 minimum order thresholds, stock lifecycle, delivery slots, guest order access,
 tax/pricing treatment and promotions. No order operation reserves, deducts or
 releases inventory.
+
+## Admin order operations
+
+Admin order endpoints require an authenticated staff user with explicit Django
+permissions. Customer accounts and anonymous users are denied.
+
+- `GET /api/v1/admin/orders/` — paginated list, newest first. Supports
+  `status`, `search` (public reference), `payment_method`, `created_after` and
+  `created_before` (`YYYY-MM-DD`) query filters.
+- `GET /api/v1/admin/orders/{public_reference}/` — full operational detail,
+  including immutable snapshots, status history and rider assignment history.
+- `POST /api/v1/admin/orders/{public_reference}/transition/` — requires
+  `orders.change_order` or `deliveries.change_delivery_status`; accepts a
+  documented next status and optional reason.
+- `POST /api/v1/admin/orders/{public_reference}/assign-rider/` — requires
+  `deliveries.assign_rider`; accepts rider name and contact number and records
+  the authenticated staff actor and assignment history.
+
+Rider details are operational records only. No rider account, portal, GPS or
+automated dispatch is created. Cancellation/reversal transitions remain
+unavailable because their business policy is unresolved.
