@@ -8,6 +8,11 @@ from catalog.views import (
     PublicProductViewSet,
 )
 from common.views import HealthCheckView
+from inventory.views import (
+    InventoryAdjustmentCreateView,
+    InventoryAdjustmentViewSet,
+    InventoryStockViewSet,
+)
 
 app_name = "api-v1"
 
@@ -16,8 +21,11 @@ router.register("categories", PublicCategoryViewSet, basename="category")
 router.register("products", PublicProductViewSet, basename="product")
 router.register("admin/categories", AdminCategoryViewSet, basename="admin-category")
 router.register("admin/products", AdminProductViewSet, basename="admin-product")
+router.register("admin/inventory", InventoryStockViewSet, basename="admin-inventory")
+router.register("admin/inventory-adjustments", InventoryAdjustmentViewSet, basename="admin-inventory-adjustment")
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
+    path("admin/inventory/adjust/", InventoryAdjustmentCreateView.as_view(), name="admin-inventory-adjust"),
     path("", include(router.urls)),
 ]

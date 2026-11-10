@@ -36,3 +36,20 @@ Staff management endpoints:
 
 Staff routes require Django model permissions. Category types are limited to
 `grocery` and `food`; active products cannot use inactive categories.
+
+## Inventory foundation
+
+Inventory is currently manual staff management only. No order, checkout,
+reservation, release, cancellation or failed-delivery stock lifecycle is
+implemented until the owner resolves the related TBD policies.
+
+- `GET /api/v1/admin/inventory/`
+- `GET /api/v1/admin/inventory/{id}/`
+- `POST /api/v1/admin/inventory/adjust/`
+- `GET /api/v1/admin/inventory-adjustments/`
+
+The adjustment request contains `product`, non-zero `quantity_delta` and a
+reason. The backend locks the product/stock rows, rejects a negative resulting
+balance, updates the balance transactionally and records the actor, timestamp,
+reason and before/after quantities in an immutable audit record. These routes
+require the corresponding Django model permissions.
