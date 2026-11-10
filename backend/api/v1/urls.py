@@ -1,9 +1,23 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
+from catalog.views import (
+    AdminCategoryViewSet,
+    AdminProductViewSet,
+    PublicCategoryViewSet,
+    PublicProductViewSet,
+)
 from common.views import HealthCheckView
 
 app_name = "api-v1"
 
+router = DefaultRouter()
+router.register("categories", PublicCategoryViewSet, basename="category")
+router.register("products", PublicProductViewSet, basename="product")
+router.register("admin/categories", AdminCategoryViewSet, basename="admin-category")
+router.register("admin/products", AdminProductViewSet, basename="admin-product")
+
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
+    path("", include(router.urls)),
 ]
