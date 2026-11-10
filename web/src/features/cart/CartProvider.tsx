@@ -18,6 +18,10 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 const addDecimal = (left: string, right: string) => (Number(left) + Number(right)).toFixed(2);
+const cartErrorMessage = (cause: unknown) => {
+  const apiError = cause as ApiError;
+  return apiError.payload?.error?.detail ? String(apiError.payload.error.detail) : "Cart update failed. Please try again.";
+};
 
 export function CartProvider({ children, products, authenticated = false }: { children: ReactNode; products: CatalogProduct[]; authenticated?: boolean }) {
   const [guestCart, setGuestCart] = useState(loadGuestCart);
@@ -70,17 +74,25 @@ export function CartProvider({ children, products, authenticated = false }: { ch
     const existing = items.find((item) => item.productId === product.id);
     const nextQuantity = (existing?.quantity ?? 0) + quantity;
     if (authenticated) { await runServerMutation(setCartItem(product.id, nextQuantity)); return; }
-    await validateCartItem(product.id, nextQuantity);
-    const next = addGuestItem(guestCart, product.id, quantity, product.price);
-    setGuestCart(next); saveGuestCart(next);
+    try {
+      await validateCartItem(product.id, nextQuantity);
+      const next = addGuestItem(guestCart, product.id, quantity, product.price);
+      setGuestCart(next); saveGuestCart(next);
+    } catch (cause) {
+      setError(cartErrorMessage(cause));
+    }
   }, [authenticated, guestCart, items, runServerMutation]);
 
   const updateQuantity = useCallback(async (item: CartDisplayItem, quantity: number) => {
     if (quantity < 1) return;
     if (authenticated && item.id) { await runServerMutation(updateCartItem(item.id, quantity)); return; }
-    await validateCartItem(item.productId, quantity);
-    const next = setGuestItemQuantity(guestCart, item.productId, quantity);
-    setGuestCart(next); saveGuestCart(next);
+    try {
+      await validateCartItem(item.productId, quantity);
+      const next = setGuestItemQuantity(guestCart, item.productId, quantity);
+      setGuestCart(next); saveGuestCart(next);
+    } catch (cause) {
+      setError(cartErrorMessage(cause));
+    }
   }, [authenticated, guestCart, runServerMutation]);
 
   const removeProduct = useCallback(async (item: CartDisplayItem) => {
