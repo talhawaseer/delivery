@@ -1,9 +1,9 @@
 from django.urls import path
 
-from common.views import health_check
+from common.views import HealthCheckView
 
 app_name = "api-v1"
 
 urlpatterns = [
-    path("health/", health_check, name="health"),
+    path("health/", HealthCheckView.as_view(), name="health"),
 ]

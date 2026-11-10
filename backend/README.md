@@ -11,15 +11,23 @@ From `backend/`:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 python manage.py migrate
 python manage.py test
+ruff check .
 python manage.py runserver
 ```
 
-PostgreSQL must be running and `DATABASE_URL` in `.env` must point to the
-development database. Do not commit `.env`.
+Use Python 3.12 and PostgreSQL 17 for the supported local setup. PostgreSQL
+must be running and `DATABASE_URL` in `.env` must point to the development
+database. Do not commit `.env`. SQLite is not a supported substitute for
+runtime or migration acceptance testing.
+
+For a database smoke test, use `python manage.py check --database default` and
+`python manage.py migrate --plan` before applying migrations. The task runner
+must also verify `python manage.py spectacular --file schema.yml` and the
+health endpoint at `http://127.0.0.1:8000/api/v1/health/`.
 
 ## Endpoints
 

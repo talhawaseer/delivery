@@ -1,5 +1,8 @@
 """Production settings with fail-closed security checks."""
 
+# Settings modules intentionally re-export shared values.
+# ruff: noqa: F401, F403, F405
+
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
