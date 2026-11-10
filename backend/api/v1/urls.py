@@ -8,6 +8,7 @@ from catalog.views import (
     PublicProductViewSet,
 )
 from common.views import HealthCheckView
+from cart.views import CartDetailView, CartItemCreateView, CartItemDetailView, CartItemValidationView, CartMergeView
 from inventory.views import (
     InventoryAdjustmentCreateView,
     InventoryAdjustmentViewSet,
@@ -26,6 +27,11 @@ router.register("admin/inventory-adjustments", InventoryAdjustmentViewSet, basen
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
+    path("cart/", CartDetailView.as_view(), name="cart-detail"),
+    path("cart/items/", CartItemCreateView.as_view(), name="cart-item-create"),
+    path("cart/validate-item/", CartItemValidationView.as_view(), name="cart-item-validation"),
+    path("cart/items/<int:item_id>/", CartItemDetailView.as_view(), name="cart-item-detail"),
+    path("cart/merge/", CartMergeView.as_view(), name="cart-merge"),
     path("admin/inventory/adjust/", InventoryAdjustmentCreateView.as_view(), name="admin-inventory-adjust"),
     path("", include(router.urls)),
 ]

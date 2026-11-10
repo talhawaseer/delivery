@@ -53,3 +53,23 @@ reason. The backend locks the product/stock rows, rejects a negative resulting
 balance, updates the balance transactionally and records the actor, timestamp,
 reason and before/after quantities in an immutable audit record. These routes
 require the corresponding Django model permissions.
+
+## Cart foundation
+
+Guest carts are browser-local and are not represented by backend records.
+Authenticated customer carts are one-to-one with the authenticated user and
+are persisted in PostgreSQL. Every cart endpoint derives ownership from the
+authenticated session; no customer-supplied owner ID is accepted.
+
+- `GET|DELETE /api/v1/cart/`
+- `POST /api/v1/cart/validate-item/` for stateless guest product/stock validation
+- `POST /api/v1/cart/items/` with `product_id` and desired `quantity`
+- `PATCH|DELETE /api/v1/cart/items/{id}/`
+- `POST /api/v1/cart/merge/` with guest item identifiers and quantities
+
+Cart operations validate the current catalogue state and current inventory
+quantity but never reserve, deduct or release stock. Responses calculate an
+informational subtotal from current backend prices and mark changed prices with
+`price_changed`; cart subtotal is not a final order total. Merge conflicts
+return HTTP 409 with explicit per-product conflicts and leave the server cart
+unchanged.
