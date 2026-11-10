@@ -73,3 +73,25 @@ informational subtotal from current backend prices and mark changed prices with
 `price_changed`; cart subtotal is not a final order total. Merge conflicts
 return HTTP 409 with explicit per-product conflicts and leave the server cart
 unchanged.
+
+## Order foundation
+
+The order domain currently exposes authenticated, read-only order retrieval:
+
+- `GET /api/v1/orders/`
+- `GET /api/v1/orders/{public_reference}/`
+
+Customers can retrieve only their own orders. Staff require the Django
+`orders.view_order` permission to retrieve all orders. Public order references
+are non-sequential and order items retain product, SKU, category, price and
+quantity snapshots. Order creation is intentionally not exposed yet.
+
+Order status definitions and attributable status history are implemented for
+the documented workflow. Status changes are available only to authenticated
+staff with `orders.change_order` through internal service code; customers
+cannot change status through the API.
+
+Checkout activation remains blocked pending owner decisions for delivery fees,
+minimum order thresholds, stock lifecycle, delivery slots, guest order access,
+tax/pricing treatment and promotions. No order operation reserves, deducts or
+releases inventory.

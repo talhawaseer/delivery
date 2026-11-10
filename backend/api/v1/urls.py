@@ -14,6 +14,7 @@ from inventory.views import (
     InventoryAdjustmentViewSet,
     InventoryStockViewSet,
 )
+from orders.views import OrderViewSet
 
 app_name = "api-v1"
 
@@ -24,6 +25,7 @@ router.register("admin/categories", AdminCategoryViewSet, basename="admin-catego
 router.register("admin/products", AdminProductViewSet, basename="admin-product")
 router.register("admin/inventory", InventoryStockViewSet, basename="admin-inventory")
 router.register("admin/inventory-adjustments", InventoryAdjustmentViewSet, basename="admin-inventory-adjustment")
+router.register("orders", OrderViewSet, basename="order")
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
