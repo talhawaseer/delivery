@@ -91,11 +91,15 @@ export class ApiError extends Error {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 
+function csrfToken(): string | undefined {
+  return document.cookie.split("; ").find((cookie) => cookie.startsWith("csrftoken="))?.split("=")[1];
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
-    headers: { ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
+    headers: { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.method && init.method !== "GET" ? { "X-CSRFToken": csrfToken() ?? "" } : {}), ...init.headers },
   });
   const payload = (await response.json().catch(() => ({}))) as T & ApiErrorPayload;
   if (!response.ok) throw new ApiError(response.status, payload);

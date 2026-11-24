@@ -24,6 +24,8 @@ dist/
 .vite/
 *.tsbuildinfo
 coverage/
+playwright-report/
+test-results/
 
 # Android / Gradle
 .gradle/
