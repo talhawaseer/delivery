@@ -2,7 +2,13 @@
     <application
         android:allowBackup="false"
         android:label="Home Delivery"
-        android:supportsRtl="true">
-        <!-- TODO: Add launcher activity and network security configuration. -->
+        android:supportsRtl="true"
+        android:theme="@style/Theme.HomeDelivery">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
