@@ -4,9 +4,12 @@ import { fetchProducts, type CatalogProduct } from "../lib/api";
 import CartPanel from "../features/cart/CartPanel";
 import { CartProvider, useCart } from "../features/cart/CartProvider";
 import OrdersPage from "../features/admin/OrdersPage";
+import SettingsPage from "../features/admin/SettingsPage";
+import CheckoutPage from "../features/checkout/CheckoutPage";
 
 export default function App() {
   if (window.location.pathname.startsWith("/admin/orders")) return <OrdersPage />;
+  if (window.location.pathname.startsWith("/admin/settings")) return <SettingsPage />;
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export default function App() {
         {error && <p className="status-message error" role="alert">{error}</p>}
         {!loading && !error && <ProductGrid products={products} />}
       </section>
-      <CartPanel />
+      {window.location.pathname.startsWith("/checkout") ? <CheckoutPage /> : <CartPanel />}
     </main>
   </CartProvider>;
 }

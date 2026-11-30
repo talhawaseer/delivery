@@ -11,7 +11,7 @@ export default function CartPanel() {
     {error && <p className="status-message error" role="alert">{error}</p>}
     {!loading && items.length === 0 && <p className="empty-state">Your cart is empty. Add something from the catalogue.</p>}
     <div className="cart-items">{items.map((item) => <CartRow key={item.id ?? item.productId} item={item} onUpdate={updateQuantity} onRemove={removeProduct} />)}</div>
-    {items.length > 0 && <div className="cart-total"><span>Informational subtotal</span><strong>{formatMoney(subtotal)}</strong><small>Final totals, delivery fees and stock checks are calculated during checkout.</small></div>}
+    {items.length > 0 && <div className="cart-total"><span>Informational subtotal</span><strong>{formatMoney(subtotal)}</strong><small>Final totals, delivery fees and stock checks are calculated during checkout.</small><a className="checkout-link" href="/checkout">Continue to checkout</a></div>}
   </aside>;
 }
 

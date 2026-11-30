@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from django.db import transaction
+from common.models import PlatformSettings
 
 from .models import (
     ORDER_STATUS_CONFIRMED,
@@ -37,7 +38,7 @@ class OrderCreationResult:
 
 @transaction.atomic
 def create_order_record(*, customer, contact_snapshot, address_snapshot, payment_method, subtotal, discount_amount,
-                        delivery_fee, grand_total, items, idempotency_key=None):
+                        delivery_fee, grand_total, items, idempotency_key=None, tax_amount=0):
     if idempotency_key:
         existing = Order.objects.filter(idempotency_key=idempotency_key).first()
         if existing:
@@ -51,6 +52,7 @@ def create_order_record(*, customer, contact_snapshot, address_snapshot, payment
         subtotal=subtotal,
         discount_amount=discount_amount,
         delivery_fee=delivery_fee,
+        tax_amount=tax_amount,
         grand_total=grand_total,
         idempotency_key=idempotency_key,
     )
@@ -70,7 +72,17 @@ def transition_order(*, order_id, new_status, actor, reason=""):
         raise PermissionError("The actor lacks order status permission.")
 
     order = Order.objects.select_for_update().get(pk=order_id)
-    if new_status not in ALLOWED_STATUS_TRANSITIONS.get(order.status, set()):
+    allowed = set(ALLOWED_STATUS_TRANSITIONS.get(order.status, set()))
+    if new_status == "cancelled":
+        settings = PlatformSettings.objects.first()
+        before_confirmation = order.status == ORDER_STATUS_PLACED
+        after_confirmation = order.status != ORDER_STATUS_PLACED
+        if not settings or (before_confirmation and settings.cancellation_before_confirmation is not True) or (after_confirmation and settings.cancellation_after_confirmation is not True):
+            raise InvalidOrderStatusTransition("Cancellation is not enabled for this order status.")
+        if settings.cancellation_reason_required is True and not reason.strip():
+            raise InvalidOrderStatusTransition("A cancellation reason is required.")
+        allowed.add("cancelled")
+    if new_status not in allowed:
         raise InvalidOrderStatusTransition(f"Cannot move an order from {order.status} to {new_status}.")
     previous_status = order.status
     order.status = new_status

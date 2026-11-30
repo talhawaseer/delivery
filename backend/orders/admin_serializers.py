@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from deliveries.models import RiderAssignment, RiderAssignmentHistory
+from deliveries.models import RiderAssignment, RiderAssignmentHistory, phone_validator
 
 from .models import ORDER_STATUS_CHOICES, Order, OrderItem, OrderStatusHistory
 
@@ -63,12 +63,20 @@ class AdminOrderDetailSerializer(serializers.ModelSerializer):
     status_history = OrderStatusHistorySerializer(many=True, read_only=True)
     rider_assignment = RiderAssignmentSerializer(read_only=True)
     rider_assignment_history = RiderAssignmentHistorySerializer(many=True, read_only=True)
+    payment_receipt_id = serializers.SerializerMethodField()
+    payment_receipt_state = serializers.SerializerMethodField()
+
+    def get_payment_receipt_id(self, obj):
+        return getattr(obj, "payment_receipt", None).pk if hasattr(obj, "payment_receipt") else None
+
+    def get_payment_receipt_state(self, obj):
+        return getattr(obj, "payment_receipt", None).state if hasattr(obj, "payment_receipt") else None
 
     class Meta:
         model = Order
         fields = (
             "public_reference", "customer_contact_snapshot", "delivery_address_snapshot", "status", "subtotal",
-            "discount_amount", "delivery_fee", "grand_total", "currency", "payment_method", "payment_state",
+            "discount_amount", "delivery_fee", "tax_amount", "grand_total", "currency", "payment_method", "payment_state", "payment_receipt_id", "payment_receipt_state",
             "created_at", "updated_at", "items", "status_history", "rider_assignment", "rider_assignment_history",
         )
         read_only_fields = fields
@@ -81,4 +89,4 @@ class OrderTransitionSerializer(serializers.Serializer):
 
 class RiderAssignmentWriteSerializer(serializers.Serializer):
     rider_name = serializers.CharField(max_length=120, trim_whitespace=True)
-    rider_phone = serializers.CharField(max_length=30, trim_whitespace=True)
+    rider_phone = serializers.CharField(max_length=30, trim_whitespace=True, validators=[phone_validator])

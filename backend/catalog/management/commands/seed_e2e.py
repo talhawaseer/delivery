@@ -10,6 +10,7 @@ from catalog.models import Category, Product
 from inventory.models import InventoryStock
 from orders.models import Order
 from orders.services import create_order_record
+from deliveries.models import DeliveryFeeRule, DeliverySlot, DeliveryZone
 
 
 class Command(BaseCommand):
@@ -38,6 +39,9 @@ class Command(BaseCommand):
             defaults={"category": category, "name": "E2E Rice", "description": "Synthetic test product", "price": "123.45", "is_active": True},
         )
         InventoryStock.objects.get_or_create(product=product, defaults={"quantity": 10})
+        zone, _ = DeliveryZone.objects.get_or_create(code="e2e-zone", defaults={"name": "E2E Zone", "is_active": True})
+        DeliveryFeeRule.objects.get_or_create(zone=zone, category_type="grocery", defaults={"fee": "100.00"})
+        DeliverySlot.objects.get_or_create(delivery_date="2030-01-01", starts_at="09:00", ends_at="11:00", defaults={"is_active": True})
 
         Order.objects.filter(idempotency_key="task009-seed-order").delete()
         order = create_order_record(

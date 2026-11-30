@@ -8,6 +8,7 @@ from catalog.views import (
     PublicProductViewSet,
 )
 from common.views import HealthCheckView
+from common.settings_views import DeliveryFeeRuleView, DeliverySlotView, DeliveryZoneView, PlatformSettingsView
 from cart.views import CartDetailView, CartItemCreateView, CartItemDetailView, CartItemValidationView, CartMergeView
 from inventory.views import (
     InventoryAdjustmentCreateView,
@@ -16,6 +17,8 @@ from inventory.views import (
 )
 from orders.admin_views import AdminOrderViewSet
 from orders.views import OrderViewSet
+from orders.checkout_views import CheckoutView, GuestOrderLookupView
+from payments.views import PaymentVerificationView, ReceiptUploadView
 
 app_name = "api-v1"
 
@@ -37,5 +40,13 @@ urlpatterns = [
     path("cart/items/<int:item_id>/", CartItemDetailView.as_view(), name="cart-item-detail"),
     path("cart/merge/", CartMergeView.as_view(), name="cart-merge"),
     path("admin/inventory/adjust/", InventoryAdjustmentCreateView.as_view(), name="admin-inventory-adjust"),
+    path("admin/settings/", PlatformSettingsView.as_view(), name="admin-settings"),
+    path("admin/settings/zones/", DeliveryZoneView.as_view(), name="admin-settings-zones"),
+    path("admin/settings/fees/", DeliveryFeeRuleView.as_view(), name="admin-settings-fees"),
+    path("admin/settings/slots/", DeliverySlotView.as_view(), name="admin-settings-slots"),
+    path("orders/checkout/", CheckoutView.as_view(), name="order-checkout"),
+    path("orders/guest-lookup/", GuestOrderLookupView.as_view(), name="order-guest-lookup"),
+    path("orders/<str:reference>/payment-receipt/", ReceiptUploadView.as_view(), name="payment-receipt-upload"),
+    path("admin/payments/<int:receipt_id>/verify/", PaymentVerificationView.as_view(), name="payment-verify"),
     path("", include(router.urls)),
 ]

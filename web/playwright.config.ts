@@ -4,7 +4,7 @@ process.env.DJANGO_ENV = "development";
 process.env.DEBUG = "True";
 process.env.SECRET_KEY = "task009-local-only-test-secret-key-123456789";
 process.env.ALLOWED_HOSTS = "127.0.0.1,localhost,testserver";
-process.env.DATABASE_URL = "postgresql://postgres@127.0.0.1:5433/homedelivery_e2e";
+process.env.DATABASE_URL = process.env.E2E_DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:5432/homedelivery_e2e";
 process.env.CORS_ALLOWED_ORIGINS = "http://127.0.0.1:5173";
 process.env.CSRF_TRUSTED_ORIGINS = "http://127.0.0.1:5173";
 

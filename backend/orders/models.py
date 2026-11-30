@@ -62,12 +62,16 @@ class Order(TimeStampedModel):
     delivery_fee = models.DecimalField(
         max_digits=12, decimal_places=2, default=Decimal("0.00"), validators=[MinValueValidator(Decimal("0.00"))]
     )
+    tax_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00"), validators=[MinValueValidator(Decimal("0.00"))]
+    )
     grand_total = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     currency = models.CharField(max_length=3, default="PKR", editable=False)
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default="cod")
     payment_state = models.CharField(max_length=20, choices=PAYMENT_STATE_CHOICES, default="pending")
 
     class Meta:
+        permissions = (("verify_payment", "Can verify bank-transfer payments"),)
         ordering = ("-created_at", "-id")
         indexes = [
             models.Index(fields=("customer", "-created_at")),
@@ -77,6 +81,7 @@ class Order(TimeStampedModel):
             models.CheckConstraint(condition=models.Q(subtotal__gte=0), name="order_subtotal_non_negative"),
             models.CheckConstraint(condition=models.Q(discount_amount__gte=0), name="order_discount_non_negative"),
             models.CheckConstraint(condition=models.Q(delivery_fee__gte=0), name="order_delivery_fee_non_negative"),
+            models.CheckConstraint(condition=models.Q(tax_amount__gte=0), name="order_tax_non_negative"),
             models.CheckConstraint(condition=models.Q(grand_total__gte=0), name="order_grand_total_non_negative"),
         ]
 

@@ -16,6 +16,6 @@ class OrderReadSerializer(serializers.ModelSerializer):
         model = Order
         fields = (
             "public_reference", "status", "subtotal", "discount_amount", "delivery_fee", "grand_total",
-            "currency", "payment_method", "payment_state", "created_at", "updated_at", "items",
+            "tax_amount", "currency", "payment_method", "payment_state", "created_at", "updated_at", "items",
         )
         read_only_fields = fields
