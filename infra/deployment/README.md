@@ -177,3 +177,31 @@ authentication failures, database availability and disk use while presenting.
 Logs must not contain passwords, session tokens, receipt contents or
 unnecessary personal data. No public tunnel is used; checkout and order
 creation remain unavailable.
+
+## VPS backend deployment
+
+The repository includes `delivery-backend.service` and
+`delivery.vexel.pk.Caddyfile` for the controlled server deployment. The
+installed service uses Gunicorn on `127.0.0.1:8024`, a dedicated `delivery`
+Unix account, and a dedicated PostgreSQL database. Caddy terminates HTTPS,
+serves the built React app from `web/dist`, and proxies API, Django login,
+static, and media routes to the backend. It does not file-serve
+`backend/media/` because uploaded bank receipts must not be public files.
+
+The release sequence is: create the database and `/etc/delivery/backend.env`,
+install dependencies, run `check --deploy`, `migrate --noinput`,
+`collectstatic --noinput`, build the web app with `npm ci && npm run build`,
+validate and reload systemd/Caddy, then verify
+`https://delivery.vexel.pk/`, `/api/v1/health/`, and `/api/schema/`. The environment
+must set `DJANGO_ENV=production`, `DEBUG=False`, a generated `SECRET_KEY`,
+`ALLOWED_HOSTS=delivery.vexel.pk`, and both CORS/CSRF origins to
+`https://delivery.vexel.pk`.
+
+Before DNS is live, validate the origin locally with a Host header and use
+`curl --resolve delivery.vexel.pk:443:127.0.0.1 https://delivery.vexel.pk/...`
+only after Caddy has obtained the certificate. Back up the PostgreSQL database
+before future releases; rollback is to stop/disable the new systemd unit,
+restore the prior Caddyfile backup, and restore the database only if a release
+included a reversible data migration. The deployment issue must record the
+backup path, migration output, verification results, and any DNS/certificate
+limitation.

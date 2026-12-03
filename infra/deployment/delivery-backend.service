@@ -1,0 +1,23 @@
+[Unit]
+Description=Delivery Django backend
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=delivery
+Group=delivery
+WorkingDirectory=/home/munaim/srv/apps/delivery/backend
+EnvironmentFile=/etc/delivery/backend.env
+ExecStart=/home/munaim/srv/apps/delivery/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8024 --workers 3 --timeout 60 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/munaim/srv/apps/delivery/backend/media /home/munaim/srv/apps/delivery/backend/staticfiles
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

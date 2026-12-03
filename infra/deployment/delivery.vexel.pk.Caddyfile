@@ -1,0 +1,51 @@
+# Delivery backend. Install this block in the managed /etc/caddy/Caddyfile.
+# Caddy obtains and renews the HTTPS certificate after DNS points here.
+delivery.vexel.pk {
+    encode gzip zstd
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "same-origin"
+        -Server
+    }
+
+    log {
+        output stdout
+        format filter {
+            wrap json
+            fields {
+                request>headers>Cookie delete
+                request>headers>Authorization delete
+                request>headers>X-Csrf-Token delete
+                resp_headers>Set-Cookie delete
+            }
+        }
+    }
+
+    request_body {
+        max_size 8MB
+    }
+
+    @backend path /api /api/* /admin/login /admin/login/* /static /static/* /media /media/*
+    handle @backend {
+        reverse_proxy 127.0.0.1:8024 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 60s
+                read_timeout 60s
+            }
+        }
+    }
+
+    # Payment receipts remain private: the backend has no authenticated media
+    # download endpoint, so Caddy does not file-serve /media/.
+    handle {
+        root * /home/munaim/srv/apps/delivery/web/dist
+        try_files {path} /index.html
+        file_server
+    }
+}
