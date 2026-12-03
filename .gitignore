@@ -22,11 +22,15 @@ media/
 node_modules/
 dist/
 .vite/
+*.tsbuildinfo
 coverage/
+playwright-report/
+test-results/
 
 # Android / Gradle
 .gradle/
 **/build/
+**/.kotlin/
 local.properties
 *.iml
 .idea/

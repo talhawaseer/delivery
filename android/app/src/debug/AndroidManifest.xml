@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Local Django development only. Release has cleartext disabled by the main manifest. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>
