@@ -148,6 +148,28 @@ working-tree changes. Task 010 adds no database migration. Preserve the backup
 before any deliberate removal of this temporary cluster. No database or
 working-tree cleanup is part of the normal application rollback.
 
+### Isolated code rollback verification (2026-11-24)
+
+This rollback was exercised in a detached temporary worktree, not in the
+original working tree. Known-good commit: `196ed61d0eccc5e77871ea3f302418e70fa05234`.
+A harmless storefront heading change was committed as simulated release
+`4f47823299daa08f32e829c186ee7ce8cd3cee0c`; `git revert --no-edit
+4f47823299daa08f32e829c186ee7ce8cd3cee0c` created rollback commit
+`5a99b05f41ad382ff1509515a18438285d1b104c`. The restored source tree matched
+the known-good tree (`git diff --exit-code 196ed61d0eccc5e77871ea3f302418e70fa05234 HEAD --` returned 0).
+
+The worktree was created with `git worktree add --detach <temp-worktree>
+196ed61d0eccc5e77871ea3f302418e70fa05234`. It used a separate database,
+`homedelivery_task010_rb_196ed61`, on the loopback-only PostgreSQL cluster and
+one synthetic category/product/stock row. Before and after rollback, the
+customer page and product API rendered, health returned 200, and anonymous
+admin API access returned 403. After rollback, the production build and 9
+frontend tests passed; 47 backend tests passed. `check --deploy`, migration
+consistency and a headless Chromium health/catalogue smoke check also passed.
+The isolated services were stopped, only that test database was dropped, and
+the clean temporary worktree was removed. The original worktree and its
+uncommitted unrelated files were not modified by the rollback exercise.
+
 The demo has no persistent monitoring, scheduled backups, production WSGI
 server, remote media storage or media upload workflow. WhiteNoise serves
 collected static assets only. Monitor process availability, HTTP errors,

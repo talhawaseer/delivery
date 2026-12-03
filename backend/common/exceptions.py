@@ -8,7 +8,9 @@ def api_exception_handler(exc, context):
 
     data = response.data
     if isinstance(data, dict) and "detail" in data and len(data) == 1:
-        response.data = {"error": {"code": "request_error", "detail": data["detail"]}}
+        detail = data["detail"]
+        code = getattr(detail, "code", "request_error")
+        response.data = {"error": {"code": code, "detail": detail}}
     else:
         response.data = {"error": {"code": "validation_error", "detail": data}}
     return response

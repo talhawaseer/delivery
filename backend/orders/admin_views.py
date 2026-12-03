@@ -6,6 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.viewsets import ReadOnlyModelViewSet
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 
 from deliveries.models import RiderAssignmentHistory
 
@@ -45,6 +46,16 @@ class AdminOrderViewSet(ReadOnlyModelViewSet):
         if params.get("created_before"):
             queryset = queryset.filter(created_at__date__lte=self._parse_date(params["created_before"]))
         return queryset
+
+    @extend_schema(parameters=[
+        OpenApiParameter("status", OpenApiTypes.STR, OpenApiParameter.QUERY, description="Filter by order status."),
+        OpenApiParameter("search", OpenApiTypes.STR, OpenApiParameter.QUERY, description="Search public order references."),
+        OpenApiParameter("payment_method", OpenApiTypes.STR, OpenApiParameter.QUERY, enum=("cod", "bank_transfer")),
+        OpenApiParameter("created_after", OpenApiTypes.DATE, OpenApiParameter.QUERY, description="Include orders created on or after this date."),
+        OpenApiParameter("created_before", OpenApiTypes.DATE, OpenApiParameter.QUERY, description="Include orders created on or before this date."),
+    ])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
     @staticmethod
     def _parse_date(value):

@@ -19,6 +19,7 @@ from orders.admin_views import AdminOrderViewSet
 from orders.views import OrderViewSet
 from orders.checkout_views import CheckoutView, GuestOrderLookupView
 from payments.views import PaymentVerificationView, ReceiptUploadView
+from accounts.views import CustomerCsrfView, CustomerLoginView, CustomerLogoutView, CustomerRegistrationView, CustomerSessionView
 
 app_name = "api-v1"
 
@@ -34,6 +35,11 @@ router.register("admin/orders", AdminOrderViewSet, basename="admin-order")
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
+    path("auth/csrf/", CustomerCsrfView.as_view(), name="auth-csrf"),
+    path("auth/register/", CustomerRegistrationView.as_view(), name="auth-register"),
+    path("auth/login/", CustomerLoginView.as_view(), name="auth-login"),
+    path("auth/session/", CustomerSessionView.as_view(), name="auth-session"),
+    path("auth/logout/", CustomerLogoutView.as_view(), name="auth-logout"),
     path("cart/", CartDetailView.as_view(), name="cart-detail"),
     path("cart/items/", CartItemCreateView.as_view(), name="cart-item-create"),
     path("cart/validate-item/", CartItemValidationView.as_view(), name="cart-item-validation"),

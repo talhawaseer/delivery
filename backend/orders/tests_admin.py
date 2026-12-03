@@ -59,6 +59,20 @@ class AdminOrderApiTests(APITestCase):
         self.assertEqual(detail.data["items"][0]["product_name_snapshot"], "Rice")
         self.assertEqual(detail.data["delivery_address_snapshot"]["line_1"], "Address 1")
 
+    def test_staff_can_filter_orders_by_creation_date(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.get(
+            reverse("api-v1:admin-order-list"),
+            {"created_after": "2020-01-01", "created_before": "2020-01-01"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 0)
+
+    def test_invalid_date_filter_returns_validation_error(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.get(reverse("api-v1:admin-order-list"), {"created_after": "not-a-date"})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_valid_transition_records_staff_history(self):
         self.client.force_authenticate(self.staff)
         response = self.client.post(
@@ -68,6 +82,19 @@ class AdminOrderApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["status"], "confirmed")
         self.assertEqual(response.data["status_history"][-1]["actor_username"], "operator")
+
+    def test_staff_can_reject_placed_order_with_attributed_history(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            reverse("api-v1:admin-order-transition", args=[self.orders[0].public_reference]),
+            {"new_status": "rejected", "reason": "Synthetic test rejection"}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["status"], "rejected")
+        rejection = response.data["status_history"][-1]
+        self.assertEqual(rejection["previous_status"], "placed")
+        self.assertEqual(rejection["actor_username"], "operator")
+        self.assertEqual(rejection["reason"], "Synthetic test rejection")
 
     def test_invalid_transition_is_rejected(self):
         self.client.force_authenticate(self.staff)
@@ -100,6 +127,32 @@ class AdminOrderApiTests(APITestCase):
             {"rider_name": "Unauthorized", "rider_phone": "03001234567"}, format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_invalid_rider_phone_is_rejected_without_assignment_or_audit(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            reverse("api-v1:admin-order-assign-rider", args=[self.orders[0].public_reference]),
+            {"rider_name": "Synthetic Rider", "rider_phone": "call-me"}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(RiderAssignment.objects.filter(order=self.orders[0]).exists())
+        self.assertFalse(RiderAssignmentHistory.objects.filter(order=self.orders[0]).exists())
+
+    def test_customer_cannot_transition_or_assign_rider(self):
+        self.client.force_authenticate(self.customer)
+        reference = self.orders[0].public_reference
+        transition = self.client.post(
+            reverse("api-v1:admin-order-transition", args=[reference]), {"new_status": "confirmed"}, format="json",
+        )
+        rider = self.client.post(
+            reverse("api-v1:admin-order-assign-rider", args=[reference]),
+            {"rider_name": "Synthetic Rider", "rider_phone": "03001234567"}, format="json",
+        )
+        self.assertEqual(transition.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(rider.status_code, status.HTTP_403_FORBIDDEN)
+        self.orders[0].refresh_from_db()
+        self.assertEqual(self.orders[0].status, "placed")
+        self.assertFalse(RiderAssignment.objects.filter(order=self.orders[0]).exists())
 
     def _staff(self, username, *permissions):
         user = get_user_model().objects.create_user(username=username, password="synthetic-password", is_staff=True)

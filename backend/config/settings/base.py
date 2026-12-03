@@ -107,6 +107,10 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 25,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {
+        "customer_login": "5/minute",
+        "customer_registration": "3/hour",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
