@@ -34,12 +34,12 @@
 - `POST /admin/orders/{public_reference}/transition/` (staff with `orders.change_order` or `deliveries.change_delivery_status`; body: `new_status`, optional `reason`; backend only accepts documented transitions and records actor/time/reason)
 - `POST /admin/orders/{public_reference}/assign-rider/` (staff with `deliveries.assign_rider`; body: `rider_name`, `rider_phone`; validates contact format and audits every assignment/update)
 
-Order status transitions currently supported by the backend are `placed -> confirmed|rejected`, `confirmed -> preparing`, `preparing -> ready_for_dispatch`, `ready_for_dispatch -> out_for_delivery`, and `out_for_delivery -> delivered|delivery_failed`. The API does not provide separate confirm/reject routes; these are transition requests. Cancellation/reopening behavior remains governed by the documented unresolved policy and is not exposed as a transition here. Public references, not database primary keys, identify admin order detail and action routes.
+Order status transitions currently supported by the backend are `placed -> confirmed|rejected`, `confirmed -> preparing`, `preparing -> ready_for_dispatch`, `ready_for_dispatch -> out_for_delivery`, and `out_for_delivery -> delivered|delivery_failed`. The API does not provide separate confirm/reject routes; these are transition requests. Cancellation/refund policy fields are staff-managed application settings; automated refund processing and stock restoration are deferred from this version. Public references, not database primary keys, identify admin order detail and action routes.
 - `POST /admin/payments/{id}/verify/`
 - `GET|POST /admin/delivery-zones/`
 - `GET|POST /admin/delivery-fees/`
 - `GET|PATCH /admin/settings/` (staff with the platform-settings permission; minimum order amount, tax enabled/rate and guest email requirement)
-- `GET|POST /admin/settings/zones/`, `POST /admin/settings/fees/`, `GET|POST /admin/settings/slots/` (staff-configured fixed delivery zones, category fees and delivery slots)
+- `GET|POST /admin/settings/zones/`, `POST /admin/settings/fees/`, `GET|POST /admin/settings/slots/` (staff-configured zones, category fees and fixed delivery days/slots)
 - `GET|POST /admin/promotions/`
 
 Promotion endpoints are future scope and are not part of initial checkout. Add them only in a later owner-approved task with documented promotion rules.

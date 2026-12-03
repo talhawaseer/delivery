@@ -34,6 +34,8 @@ class PlatformSettings(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         self.pk = 1
+        # Guest email collection is deferred to the next version.
+        self.guest_email_required = False
         self.mixed_category_fee_strategy = "sum"
         self.promotions_enabled = False
         return super().save(*args, **kwargs)

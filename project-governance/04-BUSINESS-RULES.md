@@ -16,7 +16,7 @@
 - Tax is managed in application settings and may be enabled or disabled. A rate is required when enabled.
 - Server rejects invalid quantities, inactive products and insufficient stock.
 - Price changes between cart and checkout must be shown to customer before final submission.
-- Checkout requirements are managed by authorized staff in application settings. A blank minimum amount disables that check; tax can be enabled with a configured percentage; guest email can be marked required. These settings are configuration only until checkout is implemented.
+- Checkout requirements are managed by authorized staff in application settings. A blank minimum amount disables that check; tax can be enabled with a configured percentage; Other-zone fees, fixed delivery days/slots and cancellation/refund policy fields are configurable. Guest email is optional and not required in this version; collection/requirement is deferred to the next version.
 
 ## Order creation
 - Create order and order items in a database transaction.
@@ -24,9 +24,9 @@
 - Persist address/contact snapshots so later profile edits do not rewrite old orders.
 - Generate a non-sequential public order reference.
 - Prevent accidental duplicate submissions using an idempotency strategy or equivalent duplicate-submit protection.
-- Guest checkout is allowed without account creation. Collect full name, phone, delivery address and delivery area/zone. Guest email is configurable as optional or required.
+- Guest checkout is allowed without account creation. Collect full name, phone, delivery address and delivery area/zone. Guest email is optional and not required in this version.
 - Guests access order status using the unique public order reference and the phone number supplied for the order. The lookup endpoint must verify both, avoid putting the phone in a URL, and be rate limited.
-- Do not reserve or deduct stock when a customer places an order. Reserve/deduct at authorized admin order confirmation. Revalidate availability at confirmation and protect the stock update transactionally. Release/restoration behavior for cancellation, rejection and failed delivery remains TBD; do not finalize those lifecycle paths until approved.
+- Do not reserve or deduct stock when a customer places an order. Reserve/deduct at authorized admin order confirmation. Revalidate availability at confirmation and protect the stock update transactionally. Stock restoration for cancellation, rejection and failed delivery is explicitly deferred from this version.
 
 ## Supplier fulfilment
 - Supplier sourcing and coordination are internal/manual in Phase 1.
@@ -37,8 +37,8 @@
 ## Delivery
 - Admin records assigned company rider name and contact details.
 - No rider account, app, live GPS or automatic dispatch in Phase 1.
-- Delivery charges are fixed by category and zone: Zone 1 food/grocery PKR 100 each; Zone 2 food/grocery PKR 150 each; Zone 3 food/grocery PKR 200 each. Mixed grocery/food orders add both applicable fees. Distance-based fees are not used. Any other zone remains unconfigured until its fees are approved.
-- Delivery slots are manually configured fixed slots with no automatic capacity limits in the initial phase. The delivery days and slot times remain TBD. Do not expose unconfigured dates or slots.
+- Delivery charges are fixed by category and zone: Zone 1 food/grocery PKR 100 each; Zone 2 food/grocery PKR 150 each; Zone 3 food/grocery PKR 200 each. Mixed grocery/food orders add both applicable fees. Distance-based fees are not used. An Other zone is supported through application settings; staff must configure its fixed food and grocery fees before it can be used.
+- Delivery slots are manually configured fixed slots with no automatic capacity limits in the initial phase. Staff configure delivery days and slot times in application settings; unconfigured dates and slots are not exposed.
 
 ## Payment
 - COD is payable on delivery; payment collection confirmation is a staff operational action.

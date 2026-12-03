@@ -31,7 +31,8 @@ class PlatformSettingsApiTests(APITestCase):
         self.assertEqual(settings.minimum_order_amount, Decimal("500.00"))
         self.assertTrue(settings.tax_enabled)
         self.assertEqual(settings.tax_rate_percent, Decimal("15.00"))
-        self.assertTrue(settings.guest_email_required)
+        self.assertFalse(settings.guest_email_required)
+        self.assertFalse(response.data["guest_email_required"])
 
     def test_staff_can_configure_fixed_fees_and_slots(self):
         self.client.force_authenticate(self.staff)

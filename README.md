@@ -16,4 +16,4 @@ Phase 1 monorepo for a managed local delivery service:
 
 Read [`AGENTS.md`](AGENTS.md), then [`project-governance/README.md`](project-governance/README.md) and the applicable module instructions before making changes.
 
-The current product baseline is the Phase 1 web MVP: groceries and food, Django REST API, PostgreSQL, COD and manually verified bank-transfer receipts. Business rules marked `TBD` remain owner decisions.
+The current product baseline is the Phase 1 web MVP: groceries and food, Django REST API, PostgreSQL, COD and manually verified bank-transfer receipts. Minimum order, tax, Other-zone fees, fixed delivery days/slots and cancellation/refund fields are staff-managed application settings. Guest email and stock restoration are deferred from this version.

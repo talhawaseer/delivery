@@ -5,10 +5,10 @@
 2. Browse groceries or food categories.
 3. Open product details and add quantity to cart.
 4. Review cart.
-5. Continue as a guest or sign in/register; provide full name, phone, delivery address and delivery area/zone. Guest email requirement remains TBD.
-6. Select an owner-configured delivery date and fixed time slot. Initial slots have no automatic capacity limits; schedule values remain TBD.
+5. Continue as a guest or sign in/register; provide full name, phone, delivery address and delivery area/zone. Guest email is optional in this version.
+6. Select an owner-configured delivery date and fixed time slot. Initial slots have no automatic capacity limits; staff manage schedule values in application settings.
 7. Select COD or bank transfer.
-8. Review server-calculated item subtotal, applicable tax, delivery fee and total. Mixed grocery/food orders add both category fees. Fee amounts, minimum amount and tax calculation remain TBD and must be approved before checkout can calculate a final total.
+8. Review server-calculated item subtotal, configured tax, delivery fee and total. Mixed grocery/food orders add both category fees. Other-zone fees, minimum amount, tax rate and fixed slots come from application settings.
 9. Submit order.
 10. Receive order reference and status. Guest status access requires the order reference and order phone number.
 11. If bank transfer: upload receipt; wait for admin verification.
