@@ -27,8 +27,9 @@ gradlew.bat lint
 The debug API base URL is `http://10.0.2.2:8000/api/v1/` for an Android emulator.
 It is generated through `BuildConfig` and can be changed without editing feature code:
 `gradlew.bat assembleDebug -PapiBaseUrl=http://127.0.0.1:8000/api/v1/`. For a physical
-device, first run `adb reverse tcp:8000 tcp:8000`. Release uses an HTTPS placeholder
-until a release environment is explicitly configured.
+device, first run `adb reverse tcp:8000 tcp:8000`. Release builds default to the deployed
+HTTPS API at `https://delivery.vexel.pk/api/v1/`; override it with
+`-PreleaseApiBaseUrl=https://.../api/v1/` when building another environment.
 
 The development manifest permits cleartext traffic only for debug builds. Production
 must use HTTPS. The client uses 15-second connect/read/write/call timeouts, BASIC debug

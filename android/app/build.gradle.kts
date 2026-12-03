@@ -10,7 +10,7 @@ val configuredApiBaseUrl = providers.gradleProperty("apiBaseUrl")
     .get()
     .replace("\"", "\\\"")
 val configuredReleaseApiBaseUrl = providers.gradleProperty("releaseApiBaseUrl")
-    .orElse("https://api.invalid/api/v1/")
+    .orElse("https://delivery.vexel.pk/api/v1/")
     .get()
     .replace("\"", "\\\"")
 
