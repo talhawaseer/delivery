@@ -46,15 +46,15 @@ timeouts, safe development logging and a future `Authorization` header provider.
 should call a repository, not Retrofit directly. `DeliveryApi` intentionally contains only
 the verified health and catalogue endpoints. Catalogue DTOs, repository, `StateFlow`
 ViewModel and Compose UI live under `features/catalogue`. Categories are rendered as reusable
-filter chips; products are loaded page-by-page and filtered locally only across already loaded
-backend results because the backend has no category query parameter. Stock/availability is not
+filter chips; products are loaded page-by-page and category-filtered locally for the loaded
+results. The backend now supports `search` and `category` for a future server-side search UI.
+Stock/availability is not
 shown because the public serializer does not expose it.
 
 Product details use the verified `GET /products/{id}/` route and the existing product DTO.
 Catalogue cards navigate using the integer product ID. The detail screen handles 404, network,
-loading, retry and missing-image states. Product search is intentionally not implemented because
-the backend has no public search route or parameter; see issue #19 for the required backend
-contract. No client-side search over a limited paginated page is presented as full search.
+loading, retry and missing-image states. The Android search UI remains out of this task; when
+added, it should use the server-side contract documented in API_COMPATIBILITY.md.
 
 ## Local cart
 
@@ -228,7 +228,8 @@ Order submission and receipt upload are never automatically retried. Order reque
 backend-supported idempotency key for an explicit manual retry; uncertain responses are called out
 to the customer. Receipt upload errors with uncertain outcomes request a status refresh and are not
 retried automatically. No API response cache, offline order queue, or sensitive-data persistence was
-added. Product search remains absent because the backend search contract is unavailable. Customer
+added. The backend product search contract is available; the current Android catalogue still
+uses its existing loaded-page category presentation. Customer
 registration/login/logout and session restoration use the newly documented Django contract.
 
 ## Delivery zones and slots (Task 007)
@@ -251,8 +252,8 @@ PostgreSQL 17 was running, but the configured development database `homedelivery
 The empty database was created without resetting existing databases, all repository migrations
 were applied, and only synthetic grocery/food catalogue rows were inserted for this check. Django
 returned health, category, product-list and product-detail responses matching
-[API_COMPATIBILITY.md](API_COMPATIBILITY.md). The API does not implement product search or a
-category filter parameter; `search` is ignored by the current product list endpoint.
+[API_COMPATIBILITY.md](API_COMPATIBILITY.md). Product search and category filtering use the
+server-side `search` and `category` parameters and standard pagination.
 
 On the physical Android 16 device, a direct ADB install of the debug APK succeeded once. The app
 rendered the two synthetic categories and synthetic product; opening the product rendered server

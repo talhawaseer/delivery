@@ -43,6 +43,13 @@ class CatalogueApiTests(APITestCase):
             price=Decimal("100.00"),
             is_active=False,
         )
+        Product.objects.create(
+            category=self.active_category,
+            name="Bananas",
+            sku="BAN-001",
+            description="Ripe fruit",
+            price=Decimal("180.00"),
+        )
 
     def test_public_categories_include_only_active_categories(self):
         response = self.client.get(reverse("api-v1:category-list"))
@@ -55,7 +62,7 @@ class CatalogueApiTests(APITestCase):
         response = self.client.get(reverse("api-v1:product-list"))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["count"], 2)
         product = response.data["results"][0]
         self.assertEqual(product["id"], self.active_product.id)
         self.assertEqual(product["price"], "250.00")
@@ -68,6 +75,21 @@ class CatalogueApiTests(APITestCase):
         response = self.client.get(reverse("api-v1:product-detail", args=[archived.pk]))
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_public_products_support_search_and_category_filters(self):
+        response = self.client.get(reverse("api-v1:product-list"), {"search": "apl", "category": "FRESH-GROCERIES"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["name"], "Apples")
+
+    def test_public_product_search_matches_description_and_rejects_long_queries(self):
+        response = self.client.get(reverse("api-v1:product-list"), {"search": "ripe fruit"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["results"][0]["name"], "Bananas")
+
+        response = self.client.get(reverse("api-v1:product-list"), {"search": "x" * 101})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_admin_write_requires_catalogue_permission(self):
         payload = {

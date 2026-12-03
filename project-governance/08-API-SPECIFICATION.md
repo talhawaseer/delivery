@@ -12,6 +12,7 @@
 - `GET /categories/`
 - `GET /products/`
 - `GET /products/{id}/`
+- `GET /products/?search=<text>&category=<slug>` (optional case-insensitive search/filter; search checks product name, SKU, description and category name; category is an exact slug match; results remain ordered by name then ID and use standard pagination; search is limited to 100 characters)
 - `POST /auth/register/`
 - `POST /auth/login/`
 - `POST /auth/logout/`

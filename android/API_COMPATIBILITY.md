@@ -43,7 +43,7 @@ The bearer-token interceptor remains unused. Android persists only Django's `ses
 
 - `GET /api/v1/products/{id}/` exists through the public DRF read-only router. The identifier is the integer product `id`, and the response uses the same public product serializer as the list endpoint.
 - Product detail responses contain no additional customer fields beyond the list serializer: no stock, availability, SKU, or product gallery is exposed.
-- No public search endpoint or supported search query parameter exists. The product viewset has no filter backend/search configuration. Android therefore does not add a fake search screen or treat filtering a loaded page as complete search. Backend search is tracked in issue #19.
+- Public product search is supported with optional `search` and `category` query parameters. `search` is case-insensitive over product name, SKU, description and category name; `category` is an exact case-insensitive category slug. Results are ordered by name then ID, use standard pagination, and reject search text longer than 100 characters.
 
 ## Gaps and follow-up
 
