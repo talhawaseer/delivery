@@ -4,6 +4,9 @@
 !.env.example
 *.pem
 *.key
+*.jks
+*.keystore
+signing.properties
 
 # Python
 __pycache__/

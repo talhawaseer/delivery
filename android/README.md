@@ -35,6 +35,11 @@ The development manifest permits cleartext traffic only for debug builds. Produc
 must use HTTPS. The client uses 15-second connect/read/write/call timeouts, BASIC debug
 logging with authorization/cookie headers redacted, and no automatic retries.
 
+For a local internal-testing release, provide a keystore outside the repository through
+`DELIVERY_RELEASE_KEYSTORE`, `DELIVERY_RELEASE_STORE_PASSWORD`,
+`DELIVERY_RELEASE_KEY_ALIAS` and `DELIVERY_RELEASE_KEY_PASSWORD`. Keystores and signing
+credentials must never be committed. Without these variables, release builds remain unsigned.
+
 Live backend instrumentation test:
 
 ```text

@@ -14,10 +14,41 @@ val configuredReleaseApiBaseUrl = providers.gradleProperty("releaseApiBaseUrl")
     .get()
     .replace("\"", "\\\"")
 
+val releaseKeystorePath = providers.gradleProperty("releaseStoreFile")
+    .orElse(System.getenv("DELIVERY_RELEASE_KEYSTORE") ?: "")
+    .get()
+val releaseKeystorePassword = providers.gradleProperty("releaseStorePassword")
+    .orElse(System.getenv("DELIVERY_RELEASE_STORE_PASSWORD") ?: "")
+    .get()
+val releaseKeyAlias = providers.gradleProperty("releaseKeyAlias")
+    .orElse(System.getenv("DELIVERY_RELEASE_KEY_ALIAS") ?: "delivery-internal")
+    .get()
+val releaseKeyPassword = providers.gradleProperty("releaseKeyPassword")
+    .orElse(System.getenv("DELIVERY_RELEASE_KEY_PASSWORD") ?: releaseKeystorePassword)
+    .get()
+val hasLocalReleaseSigning = releaseKeystorePath.isNotBlank() && releaseKeystorePassword.isNotBlank()
+
 android { namespace = "com.example.homedelivery"; compileSdk = 36
     defaultConfig { applicationId = "com.example.homedelivery"; minSdk = 26; targetSdk = 36; versionCode = 1; versionName = "0.1.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"; vectorDrawables { useSupportLibrary = true } }
     buildFeatures { compose = true; buildConfig = true }
-    buildTypes { release { isMinifyEnabled = false; buildConfigField("String", "API_BASE_URL", "\"$configuredReleaseApiBaseUrl\"") }; debug { buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"") } }
+    signingConfigs {
+        if (hasLocalReleaseSigning) {
+            create("localRelease") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            buildConfigField("String", "API_BASE_URL", "\"$configuredReleaseApiBaseUrl\"")
+            if (hasLocalReleaseSigning) signingConfig = signingConfigs.getByName("localRelease")
+        }
+        debug { buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"") }
+    }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
